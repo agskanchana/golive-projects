@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Golive Projects - Manager Goals</title>
+
+    <link rel="stylesheet" href="https://www.emp-management.net/bizyoffice/public/bootstrap/bootstrap-3.4.1/css/bootstrap.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <style>
+        /* Full Page Reset */
+        html, body {
+            width: 100%;
+            height: 100vh;
+            margin: 0;
+            padding: 0;
+            background-color: #fcfcfc;
+            font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+            overflow: hidden; /* Prevent main page scroll */
+        }
+
+        .full-page-container {
+            display: flex;
+            flex-direction: column;
+            height: 100vh;
+            padding: 10px 15px;
+            box-sizing: border-box;
+        }
+
+        /* Top bar / nav */
+        .mg-topbar {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            background: #2c3e50;
+            color: #fff;
+            padding: 8px 16px;
+            border-radius: 4px;
+            margin-bottom: 10px;
+            flex-shrink: 0;
+        }
+        .mg-topbar .brand { font-weight: bold; font-size: 15px; white-space: nowrap; }
+        .mg-topbar .nav-links a { color: #cdd7e1; text-decoration: none; font-size: 13px; margin-right: 10px; }
+        .mg-topbar .nav-links a:hover, .mg-topbar .nav-links a.active { color: #fff; }
+        .mg-topbar .spacer { flex-grow: 1; }
+        .mg-topbar .user { font-size: 12px; opacity: .9; white-space: nowrap; }
+        .mg-btn {
+            cursor: pointer; border: none; border-radius: 3px;
+            padding: 6px 12px; font-size: 12px; font-weight: 600;
+            color: #fff; background: #3174b8;
+        }
+        .mg-btn:hover { background: #285f96; }
+        .mg-btn:disabled { background: #7f8c9b; cursor: default; }
+        .mg-btn.ghost { background: transparent; border: 1px solid #5b6b7b; color: #cdd7e1; }
+        .mg-btn.ghost:hover { background: rgba(255,255,255,.08); color: #fff; }
+        .mg-btn.danger { background: #c0392b; }
+        .mg-btn.danger:hover { background: #a5281b; }
+
+        /* Goals section fills the remaining height */
+        .section-top {
+            flex: 1;
+            min-height: 0;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .data-section {
+            background: #fff;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+            display: flex;
+            flex-direction: column;
+            height: 100%;
+            overflow: hidden;
+        }
+
+        .section-heading {
+            background: #3174b8;
+            padding: 10px 20px;
+            border-bottom: 1px solid #ddd;
+            font-weight: bold;
+            color: #fff;
+            font-size: 13px;
+            flex-shrink: 0;
+        }
+        .sub-heading {
+            background: #3174b8;
+            font-weight: bold;
+            color: #fff;
+            font-size: 11px;
+            flex-shrink: 0;
+            display: inline;
+            float: right;
+        }
+
+        /* Scrolling Area */
+        .scrollable-content { overflow-y: auto; flex-grow: 1; }
+
+        /* Grid Refinements */
+        .table-full { margin-bottom: 0; table-layout: auto; }
+        .table-full thead th {
+            background-color: #f1f1f1;
+            color: #444;
+            font-weight: 700;
+            font-size: 11px;
+            border-bottom: 2px solid #ddd !important;
+            padding: 10px 15px !important;
+            vertical-align: middle !important;
+            position: sticky;
+            top: 0;
+            z-index: 10;
+        }
+        .table-full tbody td {
+            padding: 10px 5px !important;
+            vertical-align: top !important;
+            font-size: 11px;
+            border-top: 1px solid #eee !important;
+        }
+        .gtext { white-space: pre-wrap; }
+        .muted { color: #aaa; }
+
+        .no-data { padding: 40px; text-align: center; color: #999; font-style: italic; }
+        .goal_targe, .verify_goal_targe, .question_please { width: 24%; }
+        .repats_frequency, .effective_date { width: 120px; text-align: center; }
+
+        /* Manager edit/delete tools per row */
+        .gas-mgr { margin-top: 8px; }
+        .gas-mgr a { color: #3174b8; margin-right: 10px; text-decoration: none; }
+        .gas-mgr a.danger { color: #c0392b; }
+
+        /* ============ Goal notifications & completion actions ============ */
+        .goal-alert-bar {
+            flex-shrink: 0;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 9px 14px;
+            margin-bottom: 10px;
+            border-radius: 4px;
+            font-size: 12px;
+            border: 1px solid transparent;
+        }
+        .goal-alert-bar .gab-msg { flex-grow: 1; }
+        .goal-alert-bar.gab-ok      { background:#dff0d8; color:#3c763d; border-color:#d6e9c6; }
+        .goal-alert-bar.gab-warn    { background:#fcf8e3; color:#8a6d3b; border-color:#faebcc; }
+        .goal-alert-bar.gab-danger  { background:#f2dede; color:#a94442; border-color:#ebccd1; }
+        .goal-alert-bar .gab-dismiss { cursor:pointer; border:none; background:transparent; color:inherit; font-size:14px; opacity:.6; }
+        .goal-alert-bar .gab-dismiss:hover { opacity:1; }
+
+        .gas-cell { width: 170px; text-align:center; white-space: normal; }
+        .gas-badge {
+            display:inline-block; padding:3px 9px; border-radius:10px;
+            font-size:10px; font-weight:700; line-height:1.4; margin-bottom:6px;
+        }
+        .gas-badge.overdue    { background:#f2dede; color:#a94442; }
+        .gas-badge.due-today  { background:#fde3cf; color:#a9542a; }
+        .gas-badge.due-soon   { background:#fcf8e3; color:#8a6d3b; }
+        .gas-badge.upcoming   { background:#eef3f8; color:#3174b8; }
+        .gas-badge.completed  { background:#dff0d8; color:#3c763d; }
+        .gas-badge.not-reached{ background:#f2dede; color:#a94442; }
+
+        .gas-controls { display:flex; flex-direction:column; align-items:center; gap:4px; }
+        .gas-select { font-size:10px; padding:2px 4px; max-width:150px; }
+        .gas-btn {
+            cursor:pointer; border:none; border-radius:3px;
+            padding:4px 10px; font-size:10px; font-weight:700;
+            color:#fff; background:#3174b8;
+        }
+        .gas-btn:hover { background:#285f96; }
+        .gas-btn:disabled { background:#b8c6d4; cursor:default; }
+        .gas-btn.undo { background:transparent; color:#3174b8; font-weight:400; text-decoration:underline; padding:2px; }
+        .gas-btn.undo:hover { background:transparent; color:#285f96; }
+        .gas-done { margin-top:4px; }
+        .gas-last { font-size:10px; color:#777; margin-top:6px; }
+        .gas-last .gas-last-date { color:#999; }
+        .gas-last a { color:#3174b8; }
+
+        /* Row emphasis by urgency */
+        tr.gas-row-overdue   td { background:#fff6f6; }
+        tr.gas-row-due-today td { background:#fff9f3; }
+        tr.gas-row-due-soon  td { background:#fffdf3; }
+        tr.gas-row-completed td { background:#f6fbf4; }
+        tr.gas-row-overdue   > td:first-child { border-left:3px solid #d9534f; }
+        tr.gas-row-due-today > td:first-child { border-left:3px solid #e8853a; }
+        tr.gas-row-due-soon  > td:first-child { border-left:3px solid #e0c14a; }
+        tr.gas-row-completed > td:first-child { border-left:3px solid #5cb85c; }
+
+        /* ============ Add/Edit goal modal ============ */
+        .mg-modal {
+            display: none;
+            position: fixed; inset: 0;
+            background: rgba(0,0,0,.45);
+            z-index: 1000;
+            overflow-y: auto;
+        }
+        .mg-modal-box {
+            background: #fff;
+            max-width: 620px;
+            margin: 40px auto;
+            border-radius: 6px;
+            box-shadow: 0 8px 30px rgba(0,0,0,.25);
+        }
+        .mg-modal-head {
+            display: flex; align-items: center; justify-content: space-between;
+            background: #3174b8; color: #fff;
+            padding: 12px 18px; border-radius: 6px 6px 0 0;
+        }
+        .mg-modal-head h2 { margin: 0; font-size: 16px; }
+        .mg-modal-head .close { cursor: pointer; font-size: 22px; line-height: 1; }
+        #goalForm { padding: 18px; }
+        .mg-field { margin-bottom: 14px; display: flex; flex-direction: column; }
+        .mg-field label { font-size: 12px; font-weight: 600; color: #444; margin-bottom: 4px; }
+        .mg-field textarea, .mg-field input, .mg-field select {
+            font-size: 13px; padding: 7px 9px; border: 1px solid #ccc; border-radius: 4px; font-family: inherit;
+        }
+        .mg-row { display: flex; gap: 14px; }
+        .mg-row .mg-field { flex: 1; }
+        .mg-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 6px; }
+    </style>
+</head>
+<body>
+
+<div class="full-page-container">
+
+    <!-- Top bar -->
+    <div class="mg-topbar">
+        <span class="brand"><i class="fas fa-bullseye"></i> Manager Goals</span>
+        <span class="nav-links">
+            <a href="dashboard.html"><i class="fas fa-chart-line"></i> Dashboard</a>
+            <a href="projects.html"><i class="fas fa-project-diagram"></i> Projects</a>
+            <a href="manager-goals-html.html" class="active"><i class="fas fa-bullseye"></i> My Goals</a>
+            <a href="users.html" id="usersLink" style="display:none;"><i class="fas fa-users"></i> Users</a>
+        </span>
+        <span class="spacer"></span>
+        <span class="user" id="userInfo"></span>
+        <button class="mg-btn" id="addGoalBtn" style="display:none;"><i class="fas fa-plus"></i> Add Goal</button>
+        <button class="mg-btn ghost" id="enableAlertsBtn"><i class="fas fa-bell"></i> Enable desktop alerts</button>
+        <button class="mg-btn danger" id="logoutBtn"><i class="fas fa-sign-out-alt"></i> Logout</button>
+    </div>
+
+    <!-- Reminder banner -->
+    <div class="goal-alert-bar gab-ok" id="goalAlertBar" style="display:none;">
+        <span class="gab-msg"></span>
+        <button class="gab-dismiss" id="dismissAlertBtn" title="Hide for now">&times;</button>
+    </div>
+
+    <!-- Goals table -->
+    <div class="section-top">
+        <div class="data-section">
+            <div class="section-heading">
+                MY ASSIGNED GOALS AND TARGETS
+                <div class="sub-heading">All working days listed are from the perspective of the employee. As such, if a T&amp;G is meant to be triggered on a holiday or when you are on leave then the T&amp;G will trigger the next working day</div>
+            </div>
+
+            <div class="scrollable-content">
+                <table class="table table-full table-hover">
+                    <thead>
+                        <tr>
+                            <th class="goal_targe">Target/Goal (T&amp;G)</th>
+                            <th class="verify_goal_targe">Guidelines</th>
+                            <th class="question_please">Question Asked - If Achieved/Overachieved</th>
+                            <th class="repats_frequency">Repeats</th>
+                            <th class="effective_date">When will the T&amp;G trigger next?</th>
+                            <th class="gas-head">Status &amp; Action</th>
+                        </tr>
+                    </thead>
+                    <tbody id="goalsTbody">
+                        <tr><td colspan="6" class="no-data">Loading goals...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Add / Edit goal modal (managers) -->
+<div id="goalModal" class="mg-modal">
+    <div class="mg-modal-box">
+        <div class="mg-modal-head">
+            <h2 id="goalModalTitle"><i class="fas fa-plus"></i> Add Goal</h2>
+            <span class="close">&times;</span>
+        </div>
+        <form id="goalForm">
+            <input type="hidden" id="goalId">
+            <div class="mg-field">
+                <label for="goalTitle">Target / Goal (T&amp;G) *</label>
+                <textarea id="goalTitle" rows="3" required></textarea>
+            </div>
+            <div class="mg-field">
+                <label for="goalGuidelines">Guidelines</label>
+                <textarea id="goalGuidelines" rows="2"></textarea>
+            </div>
+            <div class="mg-field">
+                <label for="goalQuestion">Question asked - if achieved / overachieved</label>
+                <textarea id="goalQuestion" rows="2"></textarea>
+            </div>
+            <div class="mg-row">
+                <div class="mg-field">
+                    <label for="goalRepeat">Repeats</label>
+                    <select id="goalRepeat">
+                        <option value="none">One-time</option>
+                        <option value="weekly">Weekly</option>
+                        <option value="biweekly">Every 2 weeks</option>
+                        <option value="monthly" selected>Monthly</option>
+                        <option value="quarterly">Quarterly</option>
+                        <option value="yearly">Yearly</option>
+                    </select>
+                </div>
+                <div class="mg-field">
+                    <label for="goalDate">Next trigger date *</label>
+                    <input type="date" id="goalDate" required>
+                </div>
+            </div>
+            <div class="mg-field">
+                <label for="goalAssignee">Assign to</label>
+                <select id="goalAssignee"></select>
+            </div>
+            <div class="mg-actions">
+                <button type="button" class="mg-btn ghost" id="cancelGoalBtn" style="color:#555;border-color:#ccc;">Cancel</button>
+                <button type="submit" class="mg-btn primary"><i class="fas fa-save"></i> Save Goal</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="js/supabase-config.js"></script>
+<script src="js/auth.js"></script>
+<script src="js/goals.js"></script>
+
+</body>
+</html>
